@@ -10,9 +10,36 @@ module.exports = {
     port: 3000,
     historyApiFallback: true,
     hot: true,
+    liveReload: true,
+    watchFiles: {
+      paths: ['src/**/*'],
+      options: {
+        usePolling: false,
+      },
+    },
+    client: {
+      overlay: {
+        errors: true,
+        warnings: false,
+      },
+      progress: true,
+    },
+    headers: {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, PATCH, OPTIONS',
+      'Access-Control-Allow-Headers': 'X-Requested-With, content-type, Authorization',
+    },
   },
   output: {
     publicPath: 'http://localhost:3000/',
+    path: path.resolve(__dirname, 'dist'),
+    filename: '[name].js',
+    chunkFilename: '[name].js',
+    clean: true,
+  },
+  cache: {
+    type: 'filesystem',
+    cacheDirectory: path.resolve(__dirname, '.cache'),
   },
   module: {
     rules: [
@@ -22,7 +49,11 @@ module.exports = {
         use: {
           loader: 'babel-loader',
           options: {
-            presets: ['@babel/preset-react'],
+            presets: [
+              ['@babel/preset-react', { runtime: 'automatic' }]
+            ],
+            cacheDirectory: true,
+            cacheCompression: false,
           },
         },
       },
@@ -45,16 +76,38 @@ module.exports = {
         supportTicketsApp: 'supportTicketsApp@http://localhost:3002/remoteEntry.js',
       },
       shared: {
-        react: { singleton: true, eager: true },
-        'react-dom': { singleton: true, eager: true },
-        'react-router-dom': { singleton: true, eager: true },
+        react: { 
+          singleton: true, 
+          requiredVersion: '^18.2.0',
+          eager: true,
+          strictVersion: false,
+        },
+        'react-dom': { 
+          singleton: true, 
+          requiredVersion: '^18.2.0',
+          eager: true,
+          strictVersion: false,
+        },
+        'react-router-dom': { 
+          singleton: true, 
+          requiredVersion: '^6.20.0',
+          eager: true,
+          strictVersion: false,
+        },
       },
     }),
     new HtmlWebpackPlugin({
       template: './public/index.html',
+      inject: true,
     }),
+    new webpack.HotModuleReplacementPlugin(),
   ],
   resolve: {
-    extensions: ['.js', '.jsx'],
+    extensions: ['.js', '.jsx', '.json'],
   },
+  optimization: {
+    runtimeChunk: false,
+    splitChunks: false,
+  },
+  devtool: 'eval-source-map',
 };

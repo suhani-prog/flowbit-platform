@@ -1,12 +1,11 @@
-import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
-import RemoteApp from '../components/RemoteApp';
-import api from '../services/api';
+import React, { useState, useEffect } from "react";
+import { useParams } from "react-router-dom";
+import RemoteApp from "../components/RemoteApp";
+import api from "../services/api";
 
 export default function RemoteAppPage() {
   const { appId } = useParams();
   const [appConfig, setAppConfig] = useState(null);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
@@ -15,24 +14,18 @@ export default function RemoteAppPage() {
 
   const fetchAppConfig = async () => {
     try {
-      const response = await api.get('/me/screens');
-      const app = response.data.find(s => s.id === appId);
-      
+      const response = await api.get("/me/screens");
+      const app = response.data.find((s) => s.id === appId);
+
       if (!app) {
-        setError('App not found');
+        setError("App not found");
       } else {
         setAppConfig(app);
       }
     } catch (err) {
-      setError('Failed to load app configuration');
-    } finally {
-      setLoading(false);
+      setError("Failed to load app configuration");
     }
   };
-
-  if (loading) {
-    return <div>Loading...</div>;
-  }
 
   if (error) {
     return (
@@ -43,10 +36,14 @@ export default function RemoteAppPage() {
     );
   }
 
+  
+  if (!appConfig) {
+    return null; 
+  }
+
   return (
     <div>
-      <h1 style={styles.title}>{appConfig.name}</h1>
-      <RemoteApp 
+      <RemoteApp
         scope={appConfig.scope}
         module={appConfig.module}
         url={appConfig.url}
@@ -56,16 +53,10 @@ export default function RemoteAppPage() {
 }
 
 const styles = {
-  title: {
-    fontSize: '24px',
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: '24px',
-  },
   error: {
-    padding: '24px',
-    background: 'white',
-    borderRadius: '8px',
-    color: '#c33',
+    padding: "24px",
+    background: "white",
+    borderRadius: "8px",
+    color: "#c33",
   },
-};
+}; 

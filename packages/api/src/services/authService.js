@@ -4,24 +4,17 @@ const User = require('../models/User');
 
 async function login(email, password) {
   try {
-    // Find user by email
     const user = await User.findOne({ email });
     if (!user) {
       throw new Error('Invalid email or password');
     }
-
-    // Check if user is active
     if (!user.active) {
       throw new Error('Account is inactive');
     }
-
-    // Verify password
     const isValidPassword = await bcrypt.compare(password, user.password);
     if (!isValidPassword) {
       throw new Error('Invalid email or password');
     }
-
-    // Generate JWT token
     const token = jwt.sign(
       { 
         userId: user._id.toString(),
@@ -33,7 +26,7 @@ async function login(email, password) {
       { expiresIn: '24h' }
     );
 
-    console.log(`✅ User logged in: ${email} (${user.customerId})`);
+    console.log(`User logged in: ${email} (${user.customerId})`);
 
     return { 
       token,
@@ -41,44 +34,47 @@ async function login(email, password) {
         id: user._id,
         email: user.email,
         customerId: user.customerId,
-        role: user.role
+        role: user.role,
+        firstName: user.firstName,
+        lastName: user.lastName
       }
     };
   } catch (error) {
-    console.error('❌ Login error:', error.message);
+    console.error('Login error:', error.message);
     throw error;
   }
 }
 
-async function register(email, password, customerId, role = 'User') {
+async function register(email, password, customerId, role = 'User', firstName, lastName) {
   try {
-    // Check if user already exists
     const existingUser = await User.findOne({ email });
     if (existingUser) {
       throw new Error('Email already registered');
     }
 
-    // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
     
-    // Create user
     const user = await User.create({
       email,
       password: hashedPassword,
       customerId,
-      role
+      role,
+      firstName: firstName || 'User',
+      lastName: lastName || 'Name'
     });
 
-    console.log(`✅ User registered: ${email} (${customerId})`);
+    console.log(`User registered: ${email} (${customerId})`);
 
     return {
       id: user._id,
       email: user.email,
       customerId: user.customerId,
-      role: user.role
+      role: user.role,
+      firstName: user.firstName,
+      lastName: user.lastName
     };
   } catch (error) {
-    console.error('❌ Registration error:', error.message);
+    console.error('Registration error:', error.message);
     throw error;
   }
 }
